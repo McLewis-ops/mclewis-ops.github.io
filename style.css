@@ -453,3 +453,92 @@ footer {
 .back-to-top:hover {
   background-color: var(--primary-dark);
 }
+
+
+/* ==========================================
+   MOBILE RESPONSIVENESS (Phones & Small Screens)
+   ========================================== */
+@media screen and (max-width: 768px) {
+
+  /* General Layout & Spacing */
+  body {
+    font-size: 15px;
+  }
+
+  .section {
+    padding: 2.5rem 1rem;
+  }
+
+  h1 {
+    font-size: 2.2rem;
+  }
+
+  h2 {
+    font-size: 1.8rem;
+  }
+
+  /* Navigation Menu */
+  .navbar {
+    padding: 0.8rem 1rem;
+  }
+
+  .nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    align-items: center;
+  }
+
+  /* GitHub Stats Cards Stacking */
+  .github-stats-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+  }
+
+  .github-stats-container img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Projects & Experience Grid Stacking */
+  .projects-grid,
+  .skills-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  /* Filter Buttons for Mobile */
+  .filter-buttons {
+    gap: 0.5rem;
+  }
+
+  .filter-btn {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+  }
+
+  /* Timeline adjustment for narrow screens */
+  .timeline {
+    padding-left: 1.2rem;
+    margin-left: 0.5rem;
+  }
+
+  .timeline-item::before {
+    left: -1.75rem;
+  }
+
+  /* Contact Form */
+  .contact-form {
+    width: 100%;
+    padding: 1rem;
+  }
+
+  .contact-info {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+  }
+}
