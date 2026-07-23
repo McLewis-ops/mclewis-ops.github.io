@@ -36,6 +36,59 @@ body {
   backdrop-filter: blur(8px);
 }
 
+/* Base Hamburger Styles (Hidden on Desktop) */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  cursor: pointer;
+  gap: 5px;
+}
+
+.hamburger .bar {
+  width: 25px;
+  height: 3px;
+  background-color: var(--text-main, #ffffff);
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+/* Mobile Screen Adjustments */
+@media screen and (max-width: 768px) {
+  .hamburger {
+    display: flex; /* Show hamburger on mobile */
+  }
+
+  .nav-links {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 100%;
+    background-color: var(--card-bg, #1e293b);
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 0;
+    gap: 1.2rem;
+    display: none; /* Hidden by default */
+    border-bottom: 1px solid #334155;
+  }
+
+  /* Active State when clicked */
+  .nav-links.active {
+    display: flex;
+  }
+
+  /* Hamburger Animation to X */
+  .hamburger.active .bar:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+  }
+  .hamburger.active .bar:nth-child(2) {
+    opacity: 0;
+  }
+  .hamburger.active .bar:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+  }
+}
+
 .logo {
   font-size: 1.4rem;
   font-weight: 700;
@@ -540,5 +593,27 @@ footer {
     flex-direction: column;
     align-items: center;
     gap: 0.8rem;
+  }
+}
+
+
+@media screen and (max-width: 768px) {
+  .nav-links {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 100%;
+    background-color: var(--card-bg, #1e293b);
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 0;
+    gap: 1.2rem;
+    display: none;
+    border-bottom: 1px solid #334155;
+    z-index: 1000; /* Ensures the menu sits on top of other elements */
+  }
+
+  .nav-links.active {
+    display: flex;
   }
 }
