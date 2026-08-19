@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POS System — Live Demo | Lewis Mwangi</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --primary: #2563eb;
+    --primary-bright: #3b82f6;
+    --accent: #22d3ee;
+    --accent-soft: #7dd3fc;
+    --bg: #05070f;
+    --card-bg: rgba(17, 26, 48, 0.65);
+    --card-bg-solid: #10182c;
+    --border: rgba(59, 130, 246, 0.22);
+    --border-strong: rgba(34, 211, 238, 0.45);
+    --text-main: #eef2ff;
+    --text-muted: #8ea0c2;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 1.5rem;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    background-size: 42px 42px;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  header .back {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--accent-soft);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+  }
+
+  header .back:hover { border-color: var(--border-strong); }
+
+  header h1 {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+  }
+
+  header h1 span { color: var(--accent); }
+
+  .demo-note {
+    max-width: 1200px;
+    margin: 0 auto 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+  }
+
+  .layout {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .panel {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.3rem;
+  }
+
+  .panel h2 {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .categories {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.2rem;
+  }
+
+  .cat-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .cat-btn.active, .cat-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(34, 211, 238, 0.08);
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.9rem;
+  }
+
+  .product-card {
+    background: var(--card-bg-solid);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    text-align: left;
+  }
+
+  .product-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-strong);
+  }
+
+  .product-icon {
+    font-size: 1.3rem;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .product-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+
+  .product-price {
+    font-family: var(--font-mono);
+    color: var(--accent-soft);
+    font-size: 0.85rem;
+  }
+
+  .cart-items {
+    max-height: 320px;
+    overflow-y: auto;
+    margin-bottom: 1rem;
+  }
+
+  .cart-empty {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    text-align: center;
+    padding: 2rem 0;
+  }
+
+  .cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cart-item-name {
+    font-size: 0.85rem;
+    flex: 1;
+  }
+
+  .cart-item-price {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .qty-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .qty-controls button {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-main);
+    cursor: pointer;
+    font-family: var(--font-mono);
+  }
+
+  .qty-controls button:hover { border-color: var(--accent); color: var(--accent); }
+
+  .qty-num {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    min-width: 16px;
+    text-align: center;
+  }
+
+  .remove-btn {
+    background: none;
+    border: none;
+    color: #ef4444;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+
+  .totals-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .totals-row.grand {
+    color: var(--text-main);
+    font-size: 1.1rem;
+    font-weight: 700;
+    border-top: 1px solid var(--border);
+    padding-top: 0.7rem;
+    margin-top: 0.7rem;
+  }
+
+  .checkout-btn {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.85rem;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .checkout-btn:hover { box-shadow: 0 0 25px rgba(34, 211, 238, 0.4); }
+
+  .checkout-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .clear-btn {
+    width: 100%;
+    margin-top: 0.6rem;
+    padding: 0.6rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .clear-btn:hover { border-color: #ef4444; color: #ef4444; }
+
+  /* Receipt modal */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 1rem;
+  }
+
+  .overlay.active { display: flex; }
+
+  .receipt {
+    background: var(--card-bg-solid);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    max-width: 340px;
+    width: 100%;
+    padding: 1.5rem;
+    font-family: var(--font-mono);
+  }
+
+  .receipt h3 {
+    text-align: center;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+    font-size: 1rem;
+  }
+
+  .receipt .sub {
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+
+  .receipt-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .receipt hr {
+    border: none;
+    border-top: 1px dashed var(--border);
+    margin: 0.8rem 0;
+  }
+
+  .receipt .total-line {
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .receipt-close {
+    width: 100%;
+    margin-top: 1.2rem;
+    padding: 0.6rem;
+    background: var(--primary);
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-family: var(--font-mono);
+    cursor: pointer;
+  }
+
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back"><i class="fas fa-arrow-left"></i> Back to Portfolio</a>
+  <h1>POS <span>System</span> — Live Demo</h1>
+</header>
+
+<div class="demo-note">
+  <i class="fas fa-circle-info"></i> This is a fully functional front-end demo: tap products to add them to the cart, adjust quantities, and check out to generate a receipt. No real payment is processed and no data leaves your browser.
+</div>
+
+<div class="layout">
+  <div class="panel">
+    <h2>// products</h2>
+    <div class="categories" id="categories"></div>
+    <div class="product-grid" id="productGrid"></div>
+  </div>
+
+  <div class="panel">
+    <h2>// current sale</h2>
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty">Cart is empty — add a product to get started.</div>
+    </div>
+
+    <div class="totals-row">
+      <span>Subtotal</span>
+      <span id="subtotal">KSh 0.00</span>
+    </div>
+    <div class="totals-row">
+      <span>Tax (16% VAT)</span>
+      <span id="tax">KSh 0.00</span>
+    </div>
+    <div class="totals-row grand">
+      <span>Total</span>
+      <span id="grandTotal">KSh 0.00</span>
+    </div>
+
+    <button class="checkout-btn" id="checkoutBtn" disabled>Checkout</button>
+    <button class="clear-btn" id="clearBtn">Clear Cart</button>
+  </div>
+</div>
+
+<div class="overlay" id="receiptOverlay">
+  <div class="receipt">
+    <h3>VERTEX POS</h3>
+    <p class="sub">Demo Receipt — Not a real transaction</p>
+    <div id="receiptLines"></div>
+    <hr>
+    <div class="receipt-line total-line">
+      <span>TOTAL</span>
+      <span id="receiptTotal">KSh 0.00</span>
+    </div>
+    <button class="receipt-close" id="receiptClose">New Sale</button>
+  </div>
+</div>
+
+<script>
+  const PRODUCTS = [
+    { id: 1, name: 'Wireless Mouse', price: 1200, icon: 'fa-computer-mouse', cat: 'electronics' },
+    { id: 2, name: 'USB-C Cable', price: 450, icon: 'fa-plug', cat: 'electronics' },
+    { id: 3, name: 'Bluetooth Speaker', price: 3200, icon: 'fa-volume-high', cat: 'electronics' },
+    { id: 4, name: 'Notebook', price: 150, icon: 'fa-book', cat: 'stationery' },
+    { id: 5, name: 'Ballpoint Pen (Pack)', price: 200, icon: 'fa-pen', cat: 'stationery' },
+    { id: 6, name: 'Stapler', price: 350, icon: 'fa-paperclip', cat: 'stationery' },
+    { id: 7, name: 'Bottled Water', price: 80, icon: 'fa-bottle-water', cat: 'drinks' },
+    { id: 8, name: 'Soda 500ml', price: 100, icon: 'fa-bottle-droplet', cat: 'drinks' },
+    { id: 9, name: 'Coffee Cup', price: 250, icon: 'fa-mug-hot', cat: 'drinks' },
+    { id: 10, name: 'Phone Charger', price: 900, icon: 'fa-battery-full', cat: 'electronics' },
+    { id: 11, name: 'Sticky Notes', price: 120, icon: 'fa-note-sticky', cat: 'stationery' },
+    { id: 12, name: 'Energy Drink', price: 150, icon: 'fa-bolt', cat: 'drinks' },
+  ];
+
+  const TAX_RATE = 0.16;
+  let cart = {}; // id -> qty
+  let activeCategory = 'all';
+
+  const categoriesEl = document.getElementById('categories');
+  const productGridEl = document.getElementById('productGrid');
+  const cartItemsEl = document.getElementById('cartItems');
+  const subtotalEl = document.getElementById('subtotal');
+  const taxEl = document.getElementById('tax');
+  const grandTotalEl = document.getElementById('grandTotal');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const receiptOverlay = document.getElementById('receiptOverlay');
+  const receiptLines = document.getElementById('receiptLines');
+  const receiptTotal = document.getElementById('receiptTotal');
+  const receiptClose = document.getElementById('receiptClose');
+
+  function formatKsh(amount) {
+    return 'KSh ' + amount.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function renderCategories() {
+    const cats = ['all', ...new Set(PRODUCTS.map(p => p.cat))];
+    categoriesEl.innerHTML = cats.map(c =>
+      `<button class="cat-btn ${c === activeCategory ? 'active' : ''}" data-cat="${c}">${c}</button>`
+    ).join('');
+
+    categoriesEl.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.cat;
+        renderCategories();
+        renderProducts();
+      });
+    });
+  }
+
+  function renderProducts() {
+    const filtered = activeCategory === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cat === activeCategory);
+    productGridEl.innerHTML = filtered.map(p => `
+      <div class="product-card" data-id="${p.id}">
+        <div class="product-icon"><i class="fas ${p.icon}"></i></div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-price">${formatKsh(p.price)}</div>
+      </div>
+    `).join('');
+
+    productGridEl.querySelectorAll('.product-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const id = Number(card.dataset.id);
+        cart[id] = (cart[id] || 0) + 1;
+        renderCart();
+      });
+    });
+  }
+
+  function renderCart() {
+    const ids = Object.keys(cart).filter(id => cart[id] > 0);
+
+    if (ids.length === 0) {
+      cartItemsEl.innerHTML = '<div class="cart-empty">Cart is empty — add a product to get started.</div>';
+      checkoutBtn.disabled = true;
+    } else {
+      cartItemsEl.innerHTML = ids.map(id => {
+        const product = PRODUCTS.find(p => p.id === Number(id));
+        const qty = cart[id];
+        return `
+          <div class="cart-item">
+            <div class="cart-item-name">${product.name}<br><span class="cart-item-price">${formatKsh(product.price)} each</span></div>
+            <div class="qty-controls">
+              <button data-action="dec" data-id="${id}">−</button>
+              <span class="qty-num">${qty}</span>
+              <button data-action="inc" data-id="${id}">+</button>
+            </div>
+            <button class="remove-btn" data-action="remove" data-id="${id}"><i class="fas fa-trash"></i></button>
+          </div>
+        `;
+      }).join('');
+      checkoutBtn.disabled = false;
+    }
+
+    cartItemsEl.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        if (action === 'inc') cart[id]++;
+        if (action === 'dec') cart[id] = Math.max(0, cart[id] - 1);
+        if (action === 'remove') cart[id] = 0;
+        renderCart();
+      });
+    });
+
+    updateTotals();
+  }
+
+  function getSubtotal() {
+    return Object.keys(cart).reduce((sum, id) => {
+      const product = PRODUCTS.find(p => p.id === Number(id));
+      return sum + (product.price * cart[id]);
+    }, 0);
+  }
+
+  function updateTotals() {
+    const subtotal = getSubtotal();
+    const tax = subtotal * TAX_RATE;
+    const total = subtotal + tax;
+
+    subtotalEl.textContent = formatKsh(subtotal);
+    taxEl.textContent = formatKsh(tax);
+    grandTotalEl.textContent = formatKsh(total);
+  }
+
+  checkoutBtn.addEventListener('click', () => {
+    const ids = Object.keys(cart).filter(id => cart[id] > 0);
+    if (ids.length === 0) return;
+
+    const subtotal = getSubtotal();
+    const tax = subtotal * TAX_RATE;
+    const total = subtotal + tax;
+
+    receiptLines.innerHTML = ids.map(id => {
+      const product = PRODUCTS.find(p => p.id === Number(id));
+      const qty = cart[id];
+      return `
+        <div class="receipt-line">
+          <span>${product.name} x${qty}</span>
+          <span>${formatKsh(product.price * qty)}</span>
+        </div>
+      `;
+    }).join('') + `
+      <div class="receipt-line"><span>Subtotal</span><span>${formatKsh(subtotal)}</span></div>
+      <div class="receipt-line"><span>VAT (16%)</span><span>${formatKsh(tax)}</span></div>
+    `;
+    receiptTotal.textContent = formatKsh(total);
+    receiptOverlay.classList.add('active');
+  });
+
+  clearBtn.addEventListener('click', () => {
+    cart = {};
+    renderCart();
+  });
+
+  receiptClose.addEventListener('click', () => {
+    cart = {};
+    renderCart();
+    receiptOverlay.classList.remove('active');
+  });
+
+  renderCategories();
+  renderProducts();
+  renderCart();
+</script>
+
+</body>
+</html>
